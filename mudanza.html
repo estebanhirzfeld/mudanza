@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Mudanza</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0b;
+    --surface: #1a1915;
+    --card: #221f1a;
+    --border: #333028;
+    --accent: #e8c84a;
+    --accent2: #d4a843;
+    --text: #f0ead8;
+    --muted: #7a7260;
+    --green: #6dba7f;
+    --red: #e07070;
+    --blue: #6ab0d4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* HEADER */
+  header {
+    margin-bottom: 40px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 28px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--accent);
+    letter-spacing: -1px;
+  }
+
+  h1 span {
+    display: block;
+    font-size: 0.38em;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  /* BUDGET SUMMARY */
+  .budget-bar {
+    display: flex;
+    gap: 16px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  .budget-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    min-width: 140px;
+  }
+
+  .budget-pill .label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .budget-pill .amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .budget-pill.total .amount { color: var(--accent); }
+  .budget-pill.tengo .amount { color: var(--green); }
+  .budget-pill.faltan .amount { color: var(--red); }
+
+  /* PROGRESS */
+  .progress-wrap {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* CONTROLS */
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-wrap {
+    flex: 1;
+    min-width: 180px;
+    position: relative;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  input[type="text"], input[type="number"], select, textarea {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .search-wrap input {
+    width: 100%;
+    padding: 10px 12px 10px 38px;
+  }
+
+  select {
+    padding: 10px 14px;
+    cursor: pointer;
+  }
+
+  select option { background: var(--card); }
+
+  .filter-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .filter-btn {
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .filter-btn.active, .filter-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-add {
+    padding: 10px 20px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-add:hover { background: var(--accent2); }
+
+  /* CATEGORIES */
+  .category-section {
+    margin-bottom: 28px;
+  }
+
+  .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .cat-emoji { font-size: 1.2rem; }
+
+  .cat-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .cat-count {
+    font-size: 0.7rem;
+    background: var(--border);
+    color: var(--muted);
+    border-radius: 99px;
+    padding: 2px 10px;
+  }
+
+  .cat-total {
+    margin-left: auto;
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+
+  .cat-chevron {
+    color: var(--muted);
+    font-size: 0.75rem;
+    transition: transform 0.2s;
+  }
+
+  .cat-chevron.open { transform: rotate(180deg); }
+
+  .cat-items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .cat-items.collapsed { display: none; }
+
+  /* ITEM ROW */
+  .item-row {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .item-row:hover { border-color: var(--border); background: #252218; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .item-row.tengo {
+    border-left: 3px solid var(--green);
+    opacity: 0.75;
+  }
+
+  .item-row.tengo .item-name {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  /* Checkbox */
+  .check-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .check-wrap input[type="checkbox"] {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--bg);
+  }
+
+  .check-wrap input[type="checkbox"]:checked {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .check-wrap input[type="checkbox"]:checked::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 13px;
+    color: white;
+    line-height: 1;
+  }
+
+  .item-name {
+    flex: 1;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .item-name:hover { color: var(--accent); }
+
+  .item-badge {
+    font-size: 0.7rem;
+    padding: 3px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+
+  .item-badge.buy {
+    background: rgba(106,176,212,0.15);
+    color: var(--blue);
+    border: 1px solid rgba(106,176,212,0.3);
+  }
+
+  .item-badge.have {
+    background: rgba(109,186,127,0.15);
+    color: var(--green);
+    border: 1px solid rgba(109,186,127,0.3);
+  }
+
+  .item-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 80px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .item-price.no-price { color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.75rem; font-weight: 400; }
+
+  .item-actions {
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .item-row:hover .item-actions { opacity: 1; }
+
+  .icon-btn {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--muted);
+    border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    transition: all 0.15s;
+  }
+
+  .icon-btn:hover { border-color: var(--border); color: var(--text); background: var(--bg); }
+  .icon-btn.del:hover { color: var(--red); border-color: var(--red); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal-overlay.hidden { display: none; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  }
+
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+    color: var(--accent);
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .form-group input[type="text"],
+  .form-group input[type="number"],
+  .form-group select {
+    width: 100%;
+    padding: 10px 14px;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .form-row .form-group { flex: 1; }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .btn-cancel {
+    flex: 1;
+    padding: 11px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-cancel:hover { border-color: var(--text); color: var(--text); }
+
+  .btn-save {
+    flex: 2;
+    padding: 11px;
+    background: var(--accent);
+    border: none;
+    color: var(--bg);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-save:hover { background: var(--accent2); }
+
+  /* Status toggle */
+  .status-toggle {
+    display: flex;
+    gap: 8px;
+  }
+
+  .status-option {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .status-option.active.buy { border-color: var(--blue); color: var(--blue); background: rgba(106,176,212,0.1); }
+  .status-option.active.have { border-color: var(--green); color: var(--green); background: rgba(109,186,127,0.1); }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--card);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 10px 22px;
+    border-radius: 99px;
+    font-size: 0.85rem;
+    z-index: 200;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 500px) {
+    .filter-btns { display: none; }
+    .item-actions { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="header-top">
+      <h1>
+        <span>Check list</span>
+        Mi Mudanza
+      </h1>
+      <button class="btn-add" onclick="openModal()">+ Agregar ítem</button>
+    </div>
+
+    <div class="budget-bar">
+      <div class="budget-pill total">
+        <div class="label">Total a comprar</div>
+        <div class="amount" id="totalAmount">$0</div>
+      </div>
+      <div class="budget-pill tengo">
+        <div class="label">Ítems que tengo</div>
+        <div class="amount" id="haveCount">0</div>
+      </div>
+      <div class="budget-pill faltan">
+        <div class="label">Ítems que faltan</div>
+        <div class="amount" id="needCount">0</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <span class="progress-label" id="progressLabel">0% listo</span>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Buscar ítems..." oninput="render()">
+    </div>
+    <select id="catFilter" onchange="render()">
+      <option value="">Todas las categorías</option>
+    </select>
+    <div class="filter-btns">
+      <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">Todos</button>
+      <button class="filter-btn" data-filter="buy" onclick="setFilter('buy', this)">Por comprar</button>
+      <button class="filter-btn" data-filter="have" onclick="setFilter('have', this)">Que tengo</button>
+    </div>
+  </div>
+
+  <div id="itemsContainer"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay hidden" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <h2 id="modalTitle">Nuevo ítem</h2>
+    <div class="form-group">
+      <label>Nombre del ítem *</label>
+      <input type="text" id="itemName" placeholder="Ej: Colchón plaza y media">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Categoría</label>
+        <select id="itemCat"></select>
+      </div>
+      <div class="form-group">
+        <label>Precio estimado ($)</label>
+        <input type="number" id="itemPrice" placeholder="0" min="0" step="100">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Estado</label>
+      <div class="status-toggle">
+        <button class="status-option active buy" id="statusBuy" onclick="setStatus('buy')">🛒 Por comprar</button>
+        <button class="status-option have" id="statusHave" onclick="setStatus('have')">✅ Ya lo tengo</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveItem()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---- DATA ----
+const CATEGORIES = [
+  { id: 'dia1', label: 'Imprescindible Día 1', emoji: '🏠' },
+  { id: 'cocina', label: 'Cocina', emoji: '🍳' },
+  { id: 'limpieza', label: 'Limpieza', emoji: '🧼' },
+  { id: 'bano', label: 'Baño', emoji: '🚿' },
+  { id: 'dormitorio', label: 'Dormitorio', emoji: '🛏' },
+  { id: 'herramientas', label: 'Herramientas', emoji: '🔧' },
+  { id: 'electrodomesticos', label: 'Electrodomésticos', emoji: '⚡' },
+  { id: 'deco', label: 'Decoración & Hogar', emoji: '🌿' },
+  { id: 'papeles', label: 'Trámites & Papeles', emoji: '📋' },
+  { id: 'varios', label: 'Varios', emoji: '📦' },
+];
+
+const DEFAULT_ITEMS = [
+  // Día 1
+  {id:'1', name:'Colchón + sábanas + almohada', cat:'dia1', status:'buy', price:0},
+  {id:'2', name:'Toalla', cat:'dia1', status:'buy', price:0},
+  {id:'3', name:'Papel higiénico', cat:'dia1', status:'buy', price:0},
+  {id:'4', name:'Plato + vaso + taza', cat:'dia1', status:'buy', price:0},
+  {id:'5', name:'Cubiertos básicos (tenedor, cuchillo, cuchara)', cat:'dia1', status:'buy', price:0},
+  {id:'6', name:'Sartén', cat:'dia1', status:'buy', price:0},
+  {id:'7', name:'Olla mediana', cat:'dia1', status:'buy', price:0},
+  {id:'8', name:'Espátula o cuchara de madera', cat:'dia1', status:'buy', price:0},
+  {id:'9', name:'Tabla para cortar', cat:'dia1', status:'buy', price:0},
+  {id:'10', name:'Cuchillo chef', cat:'dia1', status:'buy', price:0},
+  {id:'11', name:'Esponja + detergente', cat:'dia1', status:'buy', price:0},
+  {id:'12', name:'Bolsa de residuos', cat:'dia1', status:'buy', price:0},
+  // Cocina
+  {id:'13', name:'Tabla para cortar (segunda, para verduras)', cat:'cocina', status:'buy', price:0},
+  {id:'14', name:'Cuchillo chico', cat:'cocina', status:'buy', price:0},
+  {id:'15', name:'Afilador / chaira', cat:'cocina', status:'buy', price:0},
+  {id:'16', name:'Pelapapas', cat:'cocina', status:'buy', price:0},
+  {id:'17', name:'Colador', cat:'cocina', status:'buy', price:0},
+  {id:'18', name:'Bowl grande', cat:'cocina', status:'buy', price:0},
+  {id:'19', name:'Bowl chico', cat:'cocina', status:'buy', price:0},
+  {id:'20', name:'Tuppers variados', cat:'cocina', status:'buy', price:0},
+  {id:'21', name:'Abrelatas', cat:'cocina', status:'buy', price:0},
+  {id:'22', name:'Destapador', cat:'cocina', status:'buy', price:0},
+  {id:'23', name:'Rallador', cat:'cocina', status:'buy', price:0},
+  {id:'24', name:'Fuente para horno', cat:'cocina', status:'buy', price:0},
+  {id:'25', name:'Pizzera', cat:'cocina', status:'buy', price:0},
+  {id:'26', name:'Frascos para almacenaje (arroz, fideos, etc.)', cat:'cocina', status:'buy', price:0},
+  {id:'27', name:'Repasadores', cat:'cocina', status:'buy', price:0},
+  {id:'28', name:'Agarradera térmica', cat:'cocina', status:'buy', price:0},
+  {id:'29', name:'Mixer / licuadora', cat:'cocina', status:'buy', price:0},
+  {id:'30', name:'Pava eléctrica', cat:'cocina', status:'buy', price:0},
+  {id:'31', name:'Balanza de cocina', cat:'cocina', status:'buy', price:0},
+  // Limpieza
+  {id:'32', name:'Escoba', cat:'limpieza', status:'buy', price:0},
+  {id:'33', name:'Pala', cat:'limpieza', status:'buy', price:0},
+  {id:'34', name:'Trapo de piso', cat:'limpieza', status:'buy', price:0},
+  {id:'35', name:'Balde', cat:'limpieza', status:'buy', price:0},
+  {id:'36', name:'Lavandina', cat:'limpieza', status:'buy', price:0},
+  {id:'37', name:'Limpiador multiuso', cat:'limpieza', status:'buy', price:0},
+  {id:'38', name:'Escurridor de piso', cat:'limpieza', status:'buy', price:0},
+  {id:'39', name:'Tender para ropa', cat:'limpieza', status:'buy', price:0},
+  {id:'40', name:'Perchas (x20 aprox)', cat:'limpieza', status:'buy', price:0},
+  // Baño
+  {id:'41', name:'Toallas (mínimo 2)', cat:'bano', status:'buy', price:0},
+  {id:'42', name:'Alfombra de baño', cat:'bano', status:'buy', price:0},
+  {id:'43', name:'Cortina de baño + riel', cat:'bano', status:'buy', price:0},
+  {id:'44', name:'Cepillo para inodoro', cat:'bano', status:'buy', price:0},
+  {id:'45', name:'Jabón y shampoo', cat:'bano', status:'buy', price:0},
+  {id:'46', name:'Botiquín básico (ibuprofeno, curitas, alcohol)', cat:'bano', status:'buy', price:0},
+  {id:'47', name:'Espejo de baño', cat:'bano', status:'buy', price:0},
+  // Dormitorio
+  {id:'48', name:'Sábanas extra', cat:'dormitorio', status:'buy', price:0},
+  {id:'49', name:'Frazada / acolchado', cat:'dormitorio', status:'buy', price:0},
+  {id:'50', name:'Velador / lámpara de mesa', cat:'dormitorio', status:'buy', price:0},
+  {id:'51', name:'Cesto para ropa sucia', cat:'dormitorio', status:'buy', price:0},
+  // Herramientas
+  {id:'52', name:'Destornillador (punta plana + estrella)', cat:'herramientas', status:'buy', price:0},
+  {id:'53', name:'Martillo', cat:'herramientas', status:'buy', price:0},
+  {id:'54', name:'Cinta aisladora', cat:'herramientas', status:'buy', price:0},
+  {id:'55', name:'Alargue / extensión eléctrica', cat:'herramientas', status:'buy', price:0},
+  {id:'56', name:'Regleta / zapatilla eléctrica', cat:'herramientas', status:'buy', price:0},
+  {id:'57', name:'Lamparitas extra', cat:'herramientas', status:'buy', price:0},
+  {id:'58', name:'Cinta métrica', cat:'herramientas', status:'buy', price:0},
+  {id:'59', name:'Superglue', cat:'herramientas', status:'buy', price:0},
+  {id:'60', name:'Linterna', cat:'herramientas', status:'buy', price:0},
+  {id:'61', name:'Taladro (o pedirlo prestado)', cat:'herramientas', status:'buy', price:0},
+  {id:'62', name:'Tacos y tornillos surtidos', cat:'herramientas', status:'buy', price:0},
+  // Electrodomésticos
+  {id:'63', name:'Heladera', cat:'electrodomesticos', status:'buy', price:0},
+  {id:'64', name:'Microondas', cat:'electrodomesticos', status:'buy', price:0},
+  {id:'65', name:'Lavarropas (o cerca de lavandería)', cat:'electrodomesticos', status:'buy', price:0},
+  {id:'66', name:'Calefactor / estufa', cat:'electrodomesticos', status:'buy', price:0},
+  {id:'67', name:'Ventilador o aire acondicionado', cat:'electrodomesticos', status:'buy', price:0},
+  {id:'68', name:'Router WiFi', cat:'electrodomesticos', status:'buy', price:0},
+  // Deco
+  {id:'69', name:'Perchero de pie o pared', cat:'deco', status:'buy', price:0},
+  {id:'70', name:'Espejo de cuerpo entero', cat:'deco', status:'buy', price:0},
+  {id:'71', name:'Alfombra para living / dormitorio', cat:'deco', status:'buy', price:0},
+  {id:'72', name:'Cajones / organizadores para ropa', cat:'deco', status:'buy', price:0},
+  // Papeles
+  {id:'73', name:'Contrato de alquiler firmado', cat:'papeles', status:'buy', price:0},
+  {id:'74', name:'Seguro del hogar', cat:'papeles', status:'buy', price:0},
+  {id:'75', name:'Actualizar domicilio en DNI', cat:'papeles', status:'buy', price:0},
+  {id:'76', name:'Servicios dados de alta (luz, gas, agua)', cat:'papeles', status:'buy', price:0},
+];
+
+let items = [];
+let currentFilter = 'all';
+let editingId = null;
+let currentStatus = 'buy';
+let collapsedCats = {};
+
+function load() {
+  const saved = localStorage.getItem('mudanza_items_v2');
+  if (saved) {
+    items = JSON.parse(saved);
+  } else {
+    items = DEFAULT_ITEMS.map(i => ({...i}));
+    save();
+  }
+  const savedCollapsed = localStorage.getItem('mudanza_collapsed');
+  if (savedCollapsed) collapsedCats = JSON.parse(savedCollapsed);
+}
+
+function save() {
+  localStorage.setItem('mudanza_items_v2', JSON.stringify(items));
+}
+
+function saveCollapsed() {
+  localStorage.setItem('mudanza_collapsed', JSON.stringify(collapsedCats));
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+// ---- FILTERS ----
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+// ---- RENDER ----
+function getFilteredItems() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const catF = document.getElementById('catFilter').value;
+  return items.filter(item => {
+    if (currentFilter === 'buy' && item.status !== 'buy') return false;
+    if (currentFilter === 'have' && item.status !== 'have') return false;
+    if (catF && item.cat !== catF) return false;
+    if (q && !item.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function formatPrice(p) {
+  if (!p || p === 0) return null;
+  return '$' + Number(p).toLocaleString('es-AR');
+}
+
+function render() {
+  updateSummary();
+  updateCatFilter();
+
+  const filtered = getFilteredItems();
+  const container = document.getElementById('itemsContainer');
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">📦</div><div>No hay ítems que coincidan.</div></div>`;
+    return;
+  }
+
+  // Group by category
+  const bycat = {};
+  CATEGORIES.forEach(c => { bycat[c.id] = []; });
+  bycat['_other'] = [];
+  filtered.forEach(item => {
+    if (bycat[item.cat] !== undefined) bycat[item.cat].push(item);
+    else bycat['_other'].push(item);
+  });
+
+  let html = '';
+  CATEGORIES.forEach(cat => {
+    const catItems = bycat[cat.id];
+    if (!catItems.length) return;
+    const isCollapsed = collapsedCats[cat.id];
+    const catTotal = catItems.filter(i => i.status === 'buy').reduce((s, i) => s + (Number(i.price) || 0), 0);
+    const catTotalStr = catTotal > 0 ? formatPrice(catTotal) : '';
+
+    html += `<div class="category-section" id="cat-${cat.id}">
+      <div class="cat-header" onclick="toggleCat('${cat.id}')">
+        <span class="cat-emoji">${cat.emoji}</span>
+        <span class="cat-title">${cat.label}</span>
+        <span class="cat-count">${catItems.length}</span>
+        ${catTotalStr ? `<span class="cat-total">${catTotalStr}</span>` : ''}
+        <span class="cat-chevron ${isCollapsed ? '' : 'open'}">▼</span>
+      </div>
+      <div class="cat-items ${isCollapsed ? 'collapsed' : ''}">
+        ${catItems.map(item => renderItem(item)).join('')}
+      </div>
+    </div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function renderItem(item) {
+  const price = formatPrice(item.price);
+  const isHave = item.status === 'have';
+  return `<div class="item-row ${isHave ? 'tengo' : ''}" id="item-${item.id}">
+    <div class="check-wrap">
+      <input type="checkbox" ${isHave ? 'checked' : ''} onchange="toggleStatus('${item.id}')">
+    </div>
+    <span class="item-name" onclick="openModal('${item.id}')">${item.name}</span>
+    <span class="item-badge ${item.status}">${isHave ? '✅ Tengo' : '🛒 Comprar'}</span>
+    <span class="item-price ${price ? '' : 'no-price'}">${price || '—'}</span>
+    <div class="item-actions">
+      <button class="icon-btn" onclick="openModal('${item.id}')" title="Editar">✏️</button>
+      <button class="icon-btn del" onclick="deleteItem('${item.id}')" title="Eliminar">🗑</button>
+    </div>
+  </div>`;
+}
+
+function toggleCat(catId) {
+  collapsedCats[catId] = !collapsedCats[catId];
+  saveCollapsed();
+  render();
+}
+
+function updateSummary() {
+  const buyItems = items.filter(i => i.status === 'buy');
+  const haveItems = items.filter(i => i.status === 'have');
+  const total = buyItems.reduce((s, i) => s + (Number(i.price) || 0), 0);
+  const pct = items.length ? Math.round((haveItems.length / items.length) * 100) : 0;
+
+  document.getElementById('totalAmount').textContent = formatPrice(total) || '$0';
+  document.getElementById('haveCount').textContent = haveItems.length;
+  document.getElementById('needCount').textContent = buyItems.length;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = pct + '% listo';
+}
+
+function updateCatFilter() {
+  const sel = document.getElementById('catFilter');
+  const val = sel.value;
+  let html = '<option value="">Todas las categorías</option>';
+  CATEGORIES.forEach(c => {
+    html += `<option value="${c.id}" ${val === c.id ? 'selected' : ''}>${c.emoji} ${c.label}</option>`;
+  });
+  sel.innerHTML = html;
+}
+
+// ---- TOGGLE STATUS ----
+function toggleStatus(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  item.status = item.status === 'have' ? 'buy' : 'have';
+  save();
+  render();
+  showToast(item.status === 'have' ? '✅ Marcado como disponible' : '🛒 Marcado para comprar');
+}
+
+// ---- DELETE ----
+function deleteItem(id) {
+  if (!confirm('¿Eliminar este ítem?')) return;
+  items = items.filter(i => i.id !== id);
+  save();
+  render();
+  showToast('🗑 Ítem eliminado');
+}
+
+// ---- MODAL ----
+function openModal(id) {
+  editingId = id || null;
+  const modal = document.getElementById('modalOverlay');
+  modal.classList.remove('hidden');
+
+  // Populate cat select
+  const catSel = document.getElementById('itemCat');
+  catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.emoji} ${c.label}</option>`).join('');
+
+  if (id) {
+    const item = items.find(i => i.id === id);
+    document.getElementById('modalTitle').textContent = 'Editar ítem';
+    document.getElementById('itemName').value = item.name;
+    document.getElementById('itemPrice').value = item.price || '';
+    catSel.value = item.cat;
+    setStatus(item.status);
+  } else {
+    document.getElementById('modalTitle').textContent = 'Nuevo ítem';
+    document.getElementById('itemName').value = '';
+    document.getElementById('itemPrice').value = '';
+    setStatus('buy');
+  }
+
+  setTimeout(() => document.getElementById('itemName').focus(), 50);
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.add('hidden');
+  editingId = null;
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function setStatus(s) {
+  currentStatus = s;
+  document.getElementById('statusBuy').className = 'status-option buy' + (s === 'buy' ? ' active' : '');
+  document.getElementById('statusHave').className = 'status-option have' + (s === 'have' ? ' active' : '');
+}
+
+function saveItem() {
+  const name = document.getElementById('itemName').value.trim();
+  if (!name) { document.getElementById('itemName').focus(); return; }
+
+  const cat = document.getElementById('itemCat').value;
+  const price = parseFloat(document.getElementById('itemPrice').value) || 0;
+
+  if (editingId) {
+    const item = items.find(i => i.id === editingId);
+    item.name = name;
+    item.cat = cat;
+    item.price = price;
+    item.status = currentStatus;
+    showToast('✅ Ítem actualizado');
+  } else {
+    items.push({ id: uid(), name, cat, price, status: currentStatus });
+    showToast('✅ Ítem agregado');
+  }
+
+  save();
+  closeModal();
+  render();
+}
+
+// ---- TOAST ----
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ---- KEYBOARD ----
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && !document.getElementById('modalOverlay').classList.contains('hidden')) saveItem();
+});
+
+// ---- INIT ----
+load();
+render();
+</script>
+</body>
+</html>
